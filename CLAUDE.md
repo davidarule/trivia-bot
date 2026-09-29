@@ -11,15 +11,25 @@ a finished brief that Claude wrote. The workflow:
 
 - **Daily intake** → Claude researches the last 48 hours (web search), writes a
   brief following `scripts/prompts/daily_intake.txt`, and posts it to
-  `#daily-trivia`. Designed for Mon/Wed/Fri ~5pm Sydney, triggered manually.
+  `#daily-trivia`. Fires Mon/Wed/Fri 07:00 UTC via the claude.ai cloud routine
+  "Daily trivia intake" (5pm AEST / 6pm AEDT).
 - **Tuesday compile** → Claude pulls the week's daily intakes from Discord, reads
   last week's Tuesday brief (to drop already-covered stories), does a fresh web
   sweep, and compiles a structured brief following
   `scripts/prompts/tuesday_compile.txt` (sections: news brief, celebrity
   birthdays, this month in history, on this day, today's special day when
   applicable, and the Quizmasters "Fans & Followers" question). Posts to
-  `#trivia-report`. Fires Tuesday ~4pm Sydney (systemd `trivia-tuesday.timer`,
-  Tue 15:57) so the brief lands well before the 7pm trivia start.
+  `#trivia-report`. Fires Tue 05:00 UTC via the cloud routine "Tuesday trivia
+  compile" (3pm AEST / 4pm AEDT) so the brief lands well before the 7pm trivia
+  start.
+
+Both routines run in the claude.ai cloud environment `trivia-bot`, which holds
+the four Discord secrets as env vars and must keep **Network access = Full**:
+the default "Trusted" level blocks discord.com and the AU RSS hosts, and every
+cloud run failed with a proxy 403 until it was changed (29 Sep 2026). The old
+local systemd timers (`trivia-daily.timer`, `trivia-tuesday.timer`) are
+disabled; re-enable them with `systemctl --user enable --now` only as a
+fallback.
 
 ## The two commands
 
