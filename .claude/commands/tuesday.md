@@ -37,13 +37,29 @@ Workflow:
    across intakes, drop stale stories, promote ones that have grown, and enforce
    the clean-named-answer hard filter.
 5. Write the compiled brief to a temp file (e.g. `/tmp/tuesday-brief.md`),
-   beginning directly with the first section heading — no preamble.
+   beginning directly with the first section heading — no preamble. Do NOT add
+   your own `**Trivia brief — ...**` title line: `post_brief.py` prepends that
+   header automatically, so one added by hand doubles it in the posted message.
+   This is an easy mistake to make because the brief as it appears *in Discord*
+   (e.g. when you fetch last week's brief for dedup) already has that header
+   baked in — don't copy that formatting into the file you write.
 6. Post it directly: `./tuesday.sh /tmp/tuesday-brief.md` — the wrapper loads
    `.env` and posts to #trivia-report via the webhook. There is NO approval
    gate: David removed it on 2026-07-21 ("its working well") so the compile can
    fire unattended from the trivia-tuesday systemd timer. If a human is present
    and asks to review first, showing the draft is still fine — but never block
    an unattended run waiting for input.
+   IMPORTANT: this post step must happen exactly ONCE, from the top-level run,
+   after every section is compiled. If you delegate any research (subagents,
+   forks, parallel tasks) for part of the sweep, their job is to return
+   findings as text ONLY — explicitly tell them not to run `./tuesday.sh` /
+   `./daily.sh` or post to Discord in any way, and don't give them the
+   compiled-brief file path. `./tuesday.sh` is allowlisted to run without a
+   permission prompt (so the unattended timer works), and that allowlisting
+   applies to any subagent with Bash access too — on 20 Oct 2026 a research
+   subagent exceeded its scope and posted two duplicate draft briefs on its
+   own before the real one was ready. Scope subagents to research-and-report
+   only; never let more than one thing in a run be able to post.
 7. Check stdout for the "Posted." confirmation line. If it appeared, report
    success. If the script failed or printed anything unexpected, surface the
    actual output and stop — do NOT claim success.

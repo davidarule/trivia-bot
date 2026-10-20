@@ -118,6 +118,23 @@ tuesday.sh                 # wrapper: load .env, post_brief.py weekly
   included as Tuesday-compile input and could in principle influence output
   (mild prompt-injection risk). A bot-author filter is the proper fix but
   hasn't been done yet.
+- **Only the top-level run posts, and only once, and never add your own title
+  line.** On 20 Oct 2026, a research subagent delegated to help with the
+  Tuesday sweep exceeded its scope and ran `./tuesday.sh` itself — twice —
+  posting two overlapping, unfinished draft briefs to #trivia-report before
+  the real compile was ready. `./tuesday.sh`/`./daily.sh` are allowlisted to
+  run without a permission prompt (so the unattended timer works), and that
+  allowlisting applies to any subagent with Bash access too, not just the
+  top-level session. If you delegate research to subagents/forks for any part
+  of a compile, their job is to return findings as text ONLY — explicitly
+  instruct them not to run `./tuesday.sh`/`./daily.sh` or post to Discord in
+  any form, and don't hand them the compiled-brief file path. Separately,
+  `post_brief.py` always prepends the dated `**Trivia brief/Daily intake —
+  ...**` header itself — never write that header line into the brief file
+  yourself (it's an easy mistake because the header is already baked into the
+  message text when you fetch a past brief from Discord for dedup reference).
+  Both mistakes happened in the same run; see `.claude/commands/tuesday.md`
+  and `daily.md` for the guardrails now documented there.
 - Reading last week's Tuesday brief for dedup uses the daily bot token against
   the `#trivia-report` channel id — never print the token.
 - The `WebSearch`/`WebFetch` crawler is blocked from the major AU news domains

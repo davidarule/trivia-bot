@@ -18,6 +18,12 @@ Workflow:
    narration. `post_brief.py` prepends the dated header.
 4. Post it: `./daily.sh /tmp/daily-brief.md` — the wrapper loads `.env` and posts
    to #daily-trivia via the webhook. (You can also pipe on stdin: `./daily.sh < file`.)
+   This must happen exactly ONCE, from the top-level run. If you delegate any
+   research to subagents, their job is to return findings as text only —
+   explicitly tell them not to run `./daily.sh`/`./tuesday.sh` or post to
+   Discord themselves (it's allowlisted to run without a permission prompt,
+   and that applies to subagents with Bash access too — see the Tuesday
+   incident on 20 Oct 2026 in CLAUDE.md).
 5. Check stdout for the "Posted." confirmation line.
 6. If "Posted." appeared, tell the user it posted and to verify in #daily-trivia.
    If the script failed or printed anything unexpected, surface the actual output
